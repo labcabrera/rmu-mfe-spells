@@ -1,0 +1,24 @@
+@startuml c4-context
+!include <C4/C4_Context>
+
+title rmu-mfe-spells - System context
+
+Person(user, "Player or game master", "Reads the spell lists and spells, and edits the ones they own.")
+System(spells, "rmu-mfe-spells", "Micro frontend for the spell lists and spells of RMU Engine.")
+System_Ext(shell, "rmu-mfe-shell", "Host application: sign-in, layout and routes to the remotes.")
+System_Ext(assets, "rmu-mfe-assets", "Static images and translations.")
+System_Ext(spells_api, "rmu-api-spells", "Spell lists and spells.")
+System_Ext(core_api, "rmu-api-core", "Catalogs and rule tables.")
+System_Ext(media_api, "rmu-api-media", "Images uploaded by users.")
+System_Ext(keycloak, "Keycloak", "Identity provider of the rmu realm.")
+
+Rel(user, shell, "Opens RMU Engine in", "HTTPS")
+Rel(shell, spells, "Loads and mounts under /spells", "Module Federation")
+Rel(shell, keycloak, "Signs the user in", "OIDC")
+Rel(spells, spells_api, "Reads and changes spell lists and spells", "REST/HTTPS")
+Rel(spells, core_api, "Reads the professions a spell list can belong to", "REST/HTTPS")
+Rel(spells, media_api, "Lists and uploads the images of lists and spells", "REST/HTTPS")
+Rel(spells, assets, "Loads images and translations", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
