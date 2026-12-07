@@ -1,0 +1,32 @@
+@startuml c4-component
+!include <C4/C4_Component>
+
+title rmu-mfe-spells - Components
+
+System_Ext(shell, "rmu-mfe-shell", "Host application: sign-in, layout and routes to the remotes.")
+System_Ext(assets, "rmu-mfe-assets", "Static images and translations.")
+System_Ext(spells_api, "rmu-api-spells", "Spell lists and spells.")
+System_Ext(core_api, "rmu-api-core", "Catalogs and rule tables.")
+System_Ext(media_api, "rmu-api-media", "Images uploaded by users.")
+
+System_Boundary(spells, "rmu-mfe-spells") {
+  Component(remote, "Remote entry", "Webpack Module Federation", "Exposes the application to the shell as spells/SpellsApp.")
+  Component(app, "Application and routes", "React Router", "Maps each path under /spells to a page, loaded on demand.")
+  Component(list_pages, "Spell list pages", "React, MUI", "List, view and form of spell lists, with the table of the spells of a list.")
+  Component(spell_pages, "Spell pages", "React, MUI", "List, view and form of spells.")
+  Component(shared_lib, "Shared library", "rmu-react-shared-lib", "UI components, API clients, access checks and translation helpers, bundled into the remote.")
+}
+
+Rel(shell, remote, "Loads spells-app.js and mounts", "Module Federation")
+Rel(remote, app, "Renders")
+Rel(app, list_pages, "Routes to")
+Rel(app, spell_pages, "Routes to")
+Rel(list_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(spell_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(shared_lib, spells_api, "Reads and changes spell lists and spells", "REST/HTTPS")
+Rel(shared_lib, core_api, "Reads the professions a spell list can belong to", "REST/HTTPS")
+Rel(shared_lib, media_api, "Lists and uploads the images of lists and spells", "REST/HTTPS")
+Rel(shared_lib, assets, "Loads images and translations", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
